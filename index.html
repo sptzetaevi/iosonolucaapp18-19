@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composizione CAA</title>
+<style>
+:root { --blue:#0b83b8; --card:#fff; --text:#111; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial, Helvetica, sans-serif;background:linear-gradient(180deg,#f7fbff,#eef7ff);color:var(--text);min-height:100vh;}
+.wrap{max-width:1180px;margin:0 auto;padding:18px;}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+button{font-size:18px;border:0;border-radius:14px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px #0002;background:#fff}
+button.active{background:#0b83b8;color:#fff}
+button.reset{background:#ffe9e9;color:#9b1111}
+.question{font-size:clamp(28px,4vw,48px);font-weight:900;text-align:center;margin:10px 0 18px;text-transform:uppercase}
+.main{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+.sentence{background:#fff;border:5px dashed #0b83b8;border-radius:24px;min-height:250px;padding:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 8px 25px #0001}
+.placeholder{font-size:24px;color:#555;font-weight:700;text-align:center;width:100%}
+.repository{background:#ffffffcc;border-radius:24px;padding:16px;box-shadow:0 8px 25px #0001}
+.repo-title{font-size:22px;font-weight:900;margin-bottom:12px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:#fff;border:3px solid #0b83b8;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 4px 10px #0002;cursor:grab;touch-action:none;user-select:none}
+.tile img{width:100%;height:auto;display:block;border-radius:10px}
+.tile span{font-size:17px;font-weight:900;text-align:center}
+.sentence .tile{width:170px;cursor:pointer}
+.help{font-size:16px;text-align:center;margin-top:12px;color:#444;line-height:1.35}
+.full-link{display:block;text-align:center;margin-top:14px;font-weight:700;color:#0b83b8}
+.preview{display:none;max-width:270px;margin:12px auto 0;border-radius:12px}
+@media(max-width:850px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(120px,1fr))}.sentence{min-height:190px}.repository{order:2}}
+@media(max-width:480px){.wrap{padding:12px}button{font-size:16px;padding:10px 12px}.tiles{grid-template-columns:1fr 1fr;gap:10px}.sentence .tile{width:135px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="tabs">
+      <button id="tab18" class="active" onclick="loadPage('18')">Pagina 18</button>
+      <button id="tab19" onclick="loadPage('19')">Pagina 19</button>
+    </div>
+    <button class="reset" onclick="resetSentence()">Svuota frase</button>
+  </div>
+  <div id="question" class="question"></div>
+  <div class="main">
+    <section id="sentence" class="sentence" aria-label="Area frase" ondragover="event.preventDefault()" ondrop="dropTile(event)">
+      <div class="placeholder">Trascina qui una tessera oppure toccala</div>
+    </section>
+    <aside class="repository">
+      <div class="repo-title">Scegli una tessera</div>
+      <div id="tiles" class="tiles"></div>
+      <div class="help">Puoi trascinare una tessera nell’area frase. Su tablet o telefono puoi anche toccare la tessera. Tocca una tessera inserita per toglierla.</div>
+      <a id="fullLink" class="full-link" target="_blank">Vedi pagina originale</a>
+      <img id="preview" class="preview" alt="Pagina originale">
+    </aside>
+  </div>
+</div>
+<script>
+const DATA = {"18": {"question": "Cosa faccio a scuola?", "tiles": [{"label": "STO IN CLASSE", "src": "assets/p18_sto_in_classe.png"}, {"label": "FACCIO COLAZIONE", "src": "assets/p18_faccio_colazione.png"}, {"label": "MI RIPOSO", "src": "assets/p18_mi_riposo.png"}, {"label": "GINNASTICA", "src": "assets/p18_ginnastica.png"}, {"label": "GIOCO", "src": "assets/p18_gioco.png"}, {"label": "ABBRACCIO", "src": "assets/p18_abbraccio.png"}], "full": "assets/pagina_18_intera.png"}, "19": {"question": "Cosa voglio mangiare?", "tiles": [{"label": "BANANA", "src": "assets/p19_banana.png"}, {"label": "MELA", "src": "assets/p19_mela.png"}, {"label": "YOGURT", "src": "assets/p19_yogurt.png"}, {"label": "PESCA", "src": "assets/p19_pesca.png"}, {"label": "PERA", "src": "assets/p19_pera.png"}, {"label": "FRAGOLA", "src": "assets/p19_fragola.png"}, {"label": "MERENDINA", "src": "assets/p19_merendina.png"}, {"label": "BORRACCIA", "src": "assets/p19_borraccia.png"}, {"label": "SUCCO", "src": "assets/p19_succo.png"}, {"label": "PANINO", "src": "assets/p19_panino.png"}, {"label": "PASTA", "src": "assets/p19_pasta.png"}, {"label": "PIZZA", "src": "assets/p19_pizza.png"}], "full": "assets/pagina_19_intera.png"}};
+let current = '18';
+let dragging = null;
+function loadPage(page){
+  current = page;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab'+page).classList.add('active');
+  document.getElementById('question').textContent = DATA[page].question;
+  const tiles = document.getElementById('tiles');
+  tiles.innerHTML = '';
+  DATA[page].tiles.forEach((t,i)=>{
+    const el = document.createElement('div');
+    el.className = 'tile';
+    el.draggable = true;
+    el.innerHTML = `<img src="${t.src}" alt="${t.label}"><span>${t.label}</span>`;
+    el.addEventListener('dragstart', e=>{ dragging = t; e.dataTransfer.setData('text/plain', String(i)); });
+    el.addEventListener('click', ()=>addTile(t));
+    tiles.appendChild(el);
+  });
+  const full=document.getElementById('fullLink');
+  full.href=DATA[page].full; full.textContent='Vedi pagina '+page+' originale';
+  const prev=document.getElementById('preview'); prev.src=DATA[page].full;
+  resetSentence();
+}
+function dropTile(e){ e.preventDefault(); if(dragging) addTile(dragging); }
+function addTile(t){
+  const s=document.getElementById('sentence');
+  const ph=s.querySelector('.placeholder'); if(ph) ph.remove();
+  const el=document.createElement('div');
+  el.className='tile';
+  el.innerHTML=`<img src="${t.src}" alt="${t.label}"><span>${t.label}</span>`;
+  el.title='Tocca per rimuovere';
+  el.addEventListener('click',()=>{el.remove(); ensurePlaceholder();});
+  s.appendChild(el);
+}
+function ensurePlaceholder(){
+  const s=document.getElementById('sentence');
+  if(!s.querySelector('.tile')){
+    const p=document.createElement('div'); p.className='placeholder'; p.textContent='Trascina qui una tessera oppure toccala'; s.appendChild(p);
+  }
+}
+function resetSentence(){ document.getElementById('sentence').innerHTML='<div class="placeholder">Trascina qui una tessera oppure toccala</div>'; }
+loadPage('18');
+</script>
+</body>
+</html>
