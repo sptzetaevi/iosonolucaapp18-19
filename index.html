@@ -1,104 +1,285 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Composizione CAA</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CAA</title>
 <style>
-:root { --blue:#0b83b8; --card:#fff; --text:#111; }
+:root{
+  --blu:#2f82bd;
+  --sfondo:#eef5fb;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial, Helvetica, sans-serif;background:linear-gradient(180deg,#f7fbff,#eef7ff);color:var(--text);min-height:100vh;}
-.wrap{max-width:1180px;margin:0 auto;padding:18px;}
-.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
-.tabs{display:flex;gap:10px;flex-wrap:wrap}
-button{font-size:18px;border:0;border-radius:14px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px #0002;background:#fff}
-button.active{background:#0b83b8;color:#fff}
-button.reset{background:#ffe9e9;color:#9b1111}
-.question{font-size:clamp(28px,4vw,48px);font-weight:900;text-align:center;margin:10px 0 18px;text-transform:uppercase}
-.main{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
-.sentence{background:#fff;border:5px dashed #0b83b8;border-radius:24px;min-height:250px;padding:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 8px 25px #0001}
-.placeholder{font-size:24px;color:#555;font-weight:700;text-align:center;width:100%}
-.repository{background:#ffffffcc;border-radius:24px;padding:16px;box-shadow:0 8px 25px #0001}
-.repo-title{font-size:22px;font-weight:900;margin-bottom:12px;text-align:center}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.tile{background:#fff;border:3px solid #0b83b8;border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 4px 10px #0002;cursor:grab;touch-action:none;user-select:none}
-.tile img{width:100%;height:auto;display:block;border-radius:10px}
-.tile span{font-size:17px;font-weight:900;text-align:center}
-.sentence .tile{width:170px;cursor:pointer}
-.help{font-size:16px;text-align:center;margin-top:12px;color:#444;line-height:1.35}
-.full-link{display:block;text-align:center;margin-top:14px;font-weight:700;color:#0b83b8}
-.preview{display:none;max-width:270px;margin:12px auto 0;border-radius:12px}
-@media(max-width:850px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(120px,1fr))}.sentence{min-height:190px}.repository{order:2}}
-@media(max-width:480px){.wrap{padding:12px}button{font-size:16px;padding:10px 12px}.tiles{grid-template-columns:1fr 1fr;gap:10px}.sentence .tile{width:135px}}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--sfondo);
+  color:#111;
+}
+.app{
+  width:min(1200px, 96vw);
+  margin:0 auto;
+  padding:24px 12px 34px;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  margin-bottom:18px;
+}
+.tabs{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+button{
+  border:0;
+  border-radius:14px;
+  padding:13px 20px;
+  font-weight:800;
+  font-size:1.05rem;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.14);
+}
+.tab.active{
+  background:var(--blu);
+  color:white;
+}
+.tab:not(.active){
+  background:white;
+}
+.clear{
+  background:#f7dada;
+  color:#8c1515;
+}
+h1{
+  margin:8px 0 22px;
+  text-align:center;
+  font-size:clamp(2rem, 5vw, 4rem);
+  letter-spacing:1px;
+  font-weight:900;
+}
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 340px;
+  gap:22px;
+  align-items:start;
+}
+.sentence{
+  min-height:220px;
+  background:white;
+  border:5px dashed var(--blu);
+  border-radius:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  flex-wrap:wrap;
+  padding:20px;
+  box-shadow:0 10px 26px rgba(0,0,0,.08);
+}
+.placeholder{
+  color:#555;
+  font-size:1.35rem;
+  font-weight:800;
+  text-align:center;
+}
+.repo{
+  background:white;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 10px 26px rgba(0,0,0,.08);
+}
+.repo h2{
+  margin:0 0 14px;
+  text-align:center;
+  font-size:1.55rem;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:12px;
+}
+.tile{
+  background:white;
+  border:3px solid var(--blu);
+  border-radius:14px;
+  overflow:hidden;
+  min-height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:grab;
+  box-shadow:0 3px 8px rgba(0,0,0,.14);
+  touch-action:none;
+}
+.tile img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain;
+}
+.tile.in-sentence{
+  width:150px;
+  height:130px;
+}
+.hint{
+  font-size:.98rem;
+  line-height:1.35;
+  text-align:center;
+  margin:14px 0 0;
+  color:#333;
+}
+.original{
+  display:block;
+  text-align:center;
+  margin-top:14px;
+  color:#2f82bd;
+  font-weight:800;
+}
+@media (max-width:850px){
+  .workspace{
+    grid-template-columns:1fr;
+  }
+  .sentence{
+    min-height:190px;
+  }
+  .grid{
+    grid-template-columns:repeat(2, minmax(0,1fr));
+  }
+}
+@media (max-width:430px){
+  .topbar{align-items:flex-start; flex-direction:column}
+  button{width:100%}
+  .tabs{width:100%}
+  .tab{flex:1}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
+<main class="app">
+  <div class="topbar">
     <div class="tabs">
-      <button id="tab18" class="active" onclick="loadPage('18')">Pagina 18</button>
-      <button id="tab19" onclick="loadPage('19')">Pagina 19</button>
+      <button class="tab active" data-page="18">Pagina 18</button>
+      <button class="tab" data-page="19">Pagina 19</button>
     </div>
-    <button class="reset" onclick="resetSentence()">Svuota frase</button>
+    <button class="clear" id="clearBtn">Svuota frase</button>
   </div>
-  <div id="question" class="question"></div>
-  <div class="main">
-    <section id="sentence" class="sentence" aria-label="Area frase" ondragover="event.preventDefault()" ondrop="dropTile(event)">
+
+  <h1 id="question">COSA FACCIO A SCUOLA?</h1>
+
+  <section class="workspace">
+    <div class="sentence" id="sentence">
       <div class="placeholder">Trascina qui una tessera oppure toccala</div>
-    </section>
-    <aside class="repository">
-      <div class="repo-title">Scegli una tessera</div>
-      <div id="tiles" class="tiles"></div>
-      <div class="help">Puoi trascinare una tessera nell’area frase. Su tablet o telefono puoi anche toccare la tessera. Tocca una tessera inserita per toglierla.</div>
-      <a id="fullLink" class="full-link" target="_blank">Vedi pagina originale</a>
-      <img id="preview" class="preview" alt="Pagina originale">
+    </div>
+
+    <aside class="repo">
+      <h2>Scegli una tessera</h2>
+      <div class="grid" id="grid"></div>
+      <p class="hint">Puoi trascinare una tessera nell’area frase. Su tablet o telefono puoi anche toccare la tessera. Tocca una tessera inserita per toglierla.</p>
+      <a class="original" id="originalLink" href="pagina18_originale.png" target="_blank">Vedi pagina 18 originale</a>
     </aside>
-  </div>
-</div>
+  </section>
+</main>
+
 <script>
-const DATA = {"18": {"question": "Cosa faccio a scuola?", "tiles": [{"label": "STO IN CLASSE", "src": "assets/p18_sto_in_classe.png"}, {"label": "FACCIO COLAZIONE", "src": "assets/p18_faccio_colazione.png"}, {"label": "MI RIPOSO", "src": "assets/p18_mi_riposo.png"}, {"label": "GINNASTICA", "src": "assets/p18_ginnastica.png"}, {"label": "GIOCO", "src": "assets/p18_gioco.png"}, {"label": "ABBRACCIO", "src": "assets/p18_abbraccio.png"}], "full": "assets/pagina_18_intera.png"}, "19": {"question": "Cosa voglio mangiare?", "tiles": [{"label": "BANANA", "src": "assets/p19_banana.png"}, {"label": "MELA", "src": "assets/p19_mela.png"}, {"label": "YOGURT", "src": "assets/p19_yogurt.png"}, {"label": "PESCA", "src": "assets/p19_pesca.png"}, {"label": "PERA", "src": "assets/p19_pera.png"}, {"label": "FRAGOLA", "src": "assets/p19_fragola.png"}, {"label": "MERENDINA", "src": "assets/p19_merendina.png"}, {"label": "BORRACCIA", "src": "assets/p19_borraccia.png"}, {"label": "SUCCO", "src": "assets/p19_succo.png"}, {"label": "PANINO", "src": "assets/p19_panino.png"}, {"label": "PASTA", "src": "assets/p19_pasta.png"}, {"label": "PIZZA", "src": "assets/p19_pizza.png"}], "full": "assets/pagina_19_intera.png"}};
-let current = '18';
-let dragging = null;
-function loadPage(page){
-  current = page;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tab'+page).classList.add('active');
-  document.getElementById('question').textContent = DATA[page].question;
-  const tiles = document.getElementById('tiles');
-  tiles.innerHTML = '';
-  DATA[page].tiles.forEach((t,i)=>{
-    const el = document.createElement('div');
-    el.className = 'tile';
-    el.draggable = true;
-    el.innerHTML = `<img src="${t.src}" alt="${t.label}"><span>${t.label}</span>`;
-    el.addEventListener('dragstart', e=>{ dragging = t; e.dataTransfer.setData('text/plain', String(i)); });
-    el.addEventListener('click', ()=>addTile(t));
-    tiles.appendChild(el);
-  });
-  const full=document.getElementById('fullLink');
-  full.href=DATA[page].full; full.textContent='Vedi pagina '+page+' originale';
-  const prev=document.getElementById('preview'); prev.src=DATA[page].full;
-  resetSentence();
-}
-function dropTile(e){ e.preventDefault(); if(dragging) addTile(dragging); }
-function addTile(t){
-  const s=document.getElementById('sentence');
-  const ph=s.querySelector('.placeholder'); if(ph) ph.remove();
-  const el=document.createElement('div');
-  el.className='tile';
-  el.innerHTML=`<img src="${t.src}" alt="${t.label}"><span>${t.label}</span>`;
-  el.title='Tocca per rimuovere';
-  el.addEventListener('click',()=>{el.remove(); ensurePlaceholder();});
-  s.appendChild(el);
-}
-function ensurePlaceholder(){
-  const s=document.getElementById('sentence');
-  if(!s.querySelector('.tile')){
-    const p=document.createElement('div'); p.className='placeholder'; p.textContent='Trascina qui una tessera oppure toccala'; s.appendChild(p);
+const data = {
+  "18": {
+    question: "COSA FACCIO A SCUOLA?",
+    original: "pagina18_originale.png",
+    tiles: [
+      ["STO IN CLASSE", "p18_sto_in_classe.png"],
+      ["FACCIO COLAZIONE", "p18_faccio_colazione.png"],
+      ["MI RIPOSO", "p18_mi_riposo.png"],
+      ["GINNASTICA", "p18_ginnastica.png"],
+      ["GIOCO", "p18_gioco.png"],
+      ["ABBRACCIO", "p18_abbraccio.png"]
+    ]
+  },
+  "19": {
+    question: "COSA VOGLIO MANGIARE?",
+    original: "pagina19_originale.png",
+    tiles: [
+      ["BANANA", "p19_banana.png"],
+      ["MELA", "p19_mela.png"],
+      ["YOGURT", "p19_yogurt.png"],
+      ["PESCA", "p19_pesca.png"],
+      ["PERA", "p19_pera.png"],
+      ["FRAGOLA", "p19_fragola.png"],
+      ["MERENDINA", "p19_merendina.png"],
+      ["BORRACCIA", "p19_borraccia.png"],
+      ["SUCCO", "p19_succo.png"],
+      ["PANINO", "p19_panino.png"],
+      ["PASTA", "p19_pasta.png"],
+      ["PIZZA", "p19_pizza.png"]
+    ]
+  }
+};
+
+let current = "18";
+const grid = document.getElementById("grid");
+const sentence = document.getElementById("sentence");
+const question = document.getElementById("question");
+const originalLink = document.getElementById("originalLink");
+
+function setPlaceholder(){
+  if(!sentence.querySelector(".tile")){
+    sentence.innerHTML = '<div class="placeholder">Trascina qui una tessera oppure toccala</div>';
   }
 }
-function resetSentence(){ document.getElementById('sentence').innerHTML='<div class="placeholder">Trascina qui una tessera oppure toccala</div>'; }
-loadPage('18');
+
+function addTile(label, src){
+  const ph = sentence.querySelector(".placeholder");
+  if(ph) ph.remove();
+  const div = document.createElement("div");
+  div.className = "tile in-sentence";
+  div.innerHTML = `<img src="${src}" alt="${label}">`;
+  div.addEventListener("click", () => { div.remove(); setPlaceholder(); });
+  sentence.appendChild(div);
+}
+
+function renderPage(page){
+  current = page;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  question.textContent = data[page].question;
+  originalLink.href = data[page].original;
+  originalLink.textContent = `Vedi pagina ${page} originale`;
+  sentence.innerHTML = '<div class="placeholder">Trascina qui una tessera oppure toccala</div>';
+  grid.innerHTML = "";
+
+  data[page].tiles.forEach(([label, src]) => {
+    const div = document.createElement("div");
+    div.className = "tile";
+    div.draggable = true;
+    div.innerHTML = `<img src="${src}" alt="${label}">`;
+    div.addEventListener("click", () => addTile(label, src));
+    div.addEventListener("dragstart", e => {
+      e.dataTransfer.setData("text/plain", JSON.stringify({label, src}));
+    });
+    grid.appendChild(div);
+  });
+}
+
+sentence.addEventListener("dragover", e => e.preventDefault());
+sentence.addEventListener("drop", e => {
+  e.preventDefault();
+  const raw = e.dataTransfer.getData("text/plain");
+  if(!raw) return;
+  const item = JSON.parse(raw);
+  addTile(item.label, item.src);
+});
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => renderPage(btn.dataset.page));
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  sentence.innerHTML = '<div class="placeholder">Trascina qui una tessera oppure toccala</div>';
+});
+
+renderPage("18");
 </script>
 </body>
 </html>
